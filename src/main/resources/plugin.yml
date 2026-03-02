@@ -1,6 +1,21 @@
 name: OurAuth
 version: '${project.version}'
 main: com.ourauth.plugin.OurAuthPlugin
-api-version: '1.20'
+api-version: '1.19'
 author: lxcraftcm
-description: A Bukkit plugin
+description: A Bukkit authentication plugin
+
+commands:
+  answer:
+    description: Answer the verification question
+    usage: /answer <answer>
+    aliases: [ans, a]
+  refresh:
+    description: Display the question again
+    usage: /refresh
+    aliases: [ref, show]
+  question:
+    description: Manage verification questions
+    usage: /question <add|remove|list|clear|save|load> [args...]
+    permission: ourauth.admin
+    aliases: [q, questions]

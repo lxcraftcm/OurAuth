@@ -11,4 +11,6 @@ messages:
 
 # Settings
 settings:
+  # Verification mode: "ALWAYS" (every login) or "ONCE" (first time only)
+  verification-mode: "ALWAYS"
   debug: false
