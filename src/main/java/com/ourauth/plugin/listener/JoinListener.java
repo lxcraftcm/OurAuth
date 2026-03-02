@@ -51,19 +51,15 @@ public class JoinListener extends BaseListener implements Listener {
         // 检查是否配置了问题
         if (!questionManager.hasQuestions()) {
             // 没有配置问题，玩家正常加入
-            event.setJoinMessage(ChatColor.YELLOW + player.getName() + " has joined the server!");
             return;
         }
 
         // 根据验证模式检查玩家是否需要验证
         if (questionManager.isOnceVerifyMode() && questionManager.isPlayerVerified(player)) {
             // ONCE 模式且已验证过，正常加入
-            event.setJoinMessage(ChatColor.YELLOW + player.getName() + " has joined the server!");
             return;
         }
 
-        // 取消加入消息
-        event.setJoinMessage(null);
 
         // 获取随机问题
         QuestionManager.Question question = questionManager.getRandomQuestion();
