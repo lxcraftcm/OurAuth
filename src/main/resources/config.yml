@@ -1,0 +1,14 @@
+# OurAuth Configuration
+
+# Plugin prefix for messages
+prefix: "&7[&aOurAuth&7] &f"
+
+# Messages
+messages:
+  no-permission: "&cYou don't have permission to use this command!"
+  player-only: "&cThis command can only be used by players!"
+  console-only: "&cThis command can only be used by console!"
+
+# Settings
+settings:
+  debug: false

@@ -1,0 +1,6 @@
+name: OurAuth
+version: '${project.version}'
+main: com.ourauth.plugin.OurAuthPlugin
+api-version: '1.20'
+author: lxcraftcm
+description: A Bukkit plugin
