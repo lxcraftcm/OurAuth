@@ -1,0 +1,87 @@
+# OurAuth 中文语言文件
+
+prefix: "&7[&aOurAuth&7] &f"
+
+# ==================== 通用消息 ====================
+no-permission: "&c你没有权限使用此命令！"
+player-only: "&c此命令只能由玩家使用！"
+console-only: "&c此命令只能在控制台使用！"
+
+# ==================== 玩家验证 ====================
+verification-required: "&e你需要回答问题才能进入游戏！"
+verification-successful: "&a&l验证成功！"
+welcome-message: "&e欢迎来到服务器！"
+
+# ==================== 答题相关 ====================
+question-display: "&f&l问题: &e{question}"
+answer-correct: "&a&l回答正确！你现在可以进入游戏了。"
+answer-wrong: "&c回答错误！请重试。"
+no-active-question: "&c当前没有需要回答的问题。"
+already-verified: "&a你已经验证过了！"
+
+# ==================== 刷新题目 ====================
+question-refreshed: "&a题目已刷新！"
+
+# ==================== 玩家加入 ====================
+join-verification-start: "&6&l========== 验证提示 =========="
+join-welcome: "&e欢迎来到服务器！"
+join-require-verification: "&c你需要回答以下问题才能进入游戏："
+join-instruction: "&a请使用聊天框输入以下命令回答："
+join-command-example: "&7例如：如果答案是 \"4\"，请输入: &f/answer 4"
+join-refresh-tip: "&7如果题目消失，使用: &f/refresh"
+join-footer: "&6&l=============================="
+
+# ==================== 玩家限制 ====================
+cannot-move: "&c验证前无法移动！"
+cannot-chat: "&c验证前无法聊天！"
+cannot-command: "&c验证前无法使用命令！"
+cannot-interact: "&c验证前无法进行交互！"
+
+# ==================== 管理员命令 - 问题管理 ====================
+question-added: "&a问题添加成功！正在保存..."
+question-removed: "&a问题删除成功！正在保存..."
+question-exists: "&c该问题ID已存在！"
+question-not-found: "&c问题不存在！"
+questions-cleared: "&a已清空 {count} 个问题！正在保存..."
+questions-reloaded: "&a问题已从配置文件重新加载！"
+questions-saved: "&a问题已保存到配置文件！"
+questions-save-failed: "&c保存问题失败！"
+
+# 玩家列表头部
+question-list-header: "&6&l===== 问题 ({count}) ====="
+question-list-format: "&e{id}: &f{question}"
+question-list-answer: "  &7答案: &a{answer}"
+no-questions: "&e当前没有配置问题。"
+no-questions-available: "&c没有可用的问题。请联系管理员。"
+
+# ==================== 管理员命令 - 验证模式 ====================
+mode-always: "每次登录"
+mode-once: "仅首次"
+mode-changed: "&a验证模式已更改为: &e{mode}"
+mode-invalid: "&c无效的模式！请使用 ALWAYS 或 ONCE"
+mode-usage: "&c用法: /question mode <ALWAYS|ONCE>"
+mode-description-always: "&7ALWAYS - 每次登录都需要验证"
+mode-description-once: "&7ONCE - 只在首次加入时验证"
+
+# ==================== 帮助信息 ====================
+help-question-header: "&6&l===== 问题管理命令 ====="
+help-question-add: "&e/question add <id> <question> <answer> &7- 添加问题"
+help-question-remove: "&e/question remove <id> &7- 删除问题"
+help-question-list: "&e/question list &7- 列出所有问题"
+help-question-clear: "&e/question clear &7- 清空所有问题"
+help-question-mode: "&e/question mode <ALWAYS|ONCE> &7- 设置验证模式"
+help-question-reload: "&e/question reload &7- 从配置文件重新加载"
+help-question-note: "&7注意：问题修改后会自动保存。"
+
+# ==================== ActionBar 提示 ====================
+actionbar-format: "&e回答: &f{question} &7| &a使用 /answer <答案>"
+
+# ==================== Title 提示 ====================
+title-main: "&6&l需要验证"
+title-subtitle: "&e{question}"
+title-success-main: "&a&l验证成功！"
+title-success-subtitle: "&e欢迎来到服务器！"
+
+# ==================== 错误消息 ====================
+error-kick-reason: "服务器配置错误"
+error-invalid-arguments: "&c参数无效！用法: {usage}"

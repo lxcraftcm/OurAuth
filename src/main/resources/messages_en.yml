@@ -1,0 +1,87 @@
+# OurAuth English Language File
+
+prefix: "&7[&aOurAuth&7] &f"
+
+# ==================== General Messages ====================
+no-permission: "&cYou don't have permission to use this command!"
+player-only: "&cThis command can only be used by players!"
+console-only: "&cThis command can only be used by console!"
+
+# ==================== Player Verification ====================
+verification-required: "&eYou need to answer a question to enter the server!"
+verification-successful: "&a&lVerification Successful!"
+welcome-message: "&eWelcome to the server!"
+
+# ==================== Answer Related ====================
+question-display: "&f&lQuestion: &e{question}"
+answer-correct: "&a&lCorrect answer! You can now play."
+answer-wrong: "&cWrong answer! Try again."
+no-active-question: "&cYou don't have an active question!"
+already-verified: "&aYou have already verified!"
+
+# ==================== Refresh Question ====================
+question-refreshed: "&aQuestion refreshed!"
+
+# ==================== Player Join ====================
+join-verification-start: "&6&l========== Verification Required =========="
+join-welcome: "&eWelcome to the server!"
+join-require-verification: "&cYou need to answer the following question to enter:"
+join-instruction: "&aPlease use the chat command to answer:"
+join-command-example: "&7Example: If the answer is \"4\", type: &f/answer 4"
+join-refresh-tip: "&7If the question disappears, use: &f/refresh"
+join-footer: "&6&l=============================================="
+
+# ==================== Player Restrictions ====================
+cannot-move: "&cCannot move before verification!"
+cannot-chat: "&cCannot chat before verification!"
+cannot-command: "&cCannot use commands before verification!"
+cannot-interact: "&cCannot interact before verification!"
+
+# ==================== Admin Commands - Question Management ====================
+question-added: "&aQuestion added successfully! Saving..."
+question-removed: "&aQuestion removed successfully! Saving..."
+question-exists: "&cA question with that ID already exists!"
+question-not-found: "&cQuestion not found!"
+questions-cleared: "&aCleared {count} question(s)! Saving..."
+questions-reloaded: "&aQuestions reloaded from config!"
+questions-saved: "&aQuestions saved to config!"
+questions-save-failed: "&cFailed to save questions!"
+
+# Question list header
+question-list-header: "&6&l===== Questions ({count}) ====="
+question-list-format: "&e{id}: &f{question}"
+question-list-answer: "  &7Answer: &a{answer}"
+no-questions: "&eNo questions configured."
+no-questions-available: "&cNo questions available. Please contact an admin."
+
+# ==================== Admin Commands - Verification Mode ====================
+mode-always: "Every login"
+mode-once: "First time only"
+mode-changed: "&aVerification mode changed to: &e{mode}"
+mode-invalid: "&cInvalid mode! Please use ALWAYS or ONCE"
+mode-usage: "&cUsage: /question mode <ALWAYS|ONCE>"
+mode-description-always: "&7ALWAYS - Verify every login"
+mode-description-once: "&7ONCE - Verify only first time"
+
+# ==================== Help Messages ====================
+help-question-header: "&6&l===== Question Admin Commands ====="
+help-question-add: "&e/question add <id> <question> <answer> &7- Add a question"
+help-question-remove: "&e/question remove <id> &7- Remove a question"
+help-question-list: "&e/question list &7- List all questions"
+help-question-clear: "&e/question clear &7- Clear all questions"
+help-question-mode: "&e/question mode <ALWAYS|ONCE> &7- Set verification mode"
+help-question-reload: "&e/question reload &7- Reload questions from config"
+help-question-note: "&7Note: Questions are automatically saved after changes."
+
+# ==================== ActionBar Messages ====================
+actionbar-format: "&eAnswer: &f{question} &7| &aUse /answer <answer>"
+
+# ==================== Title Messages ====================
+title-main: "&6&lVerification Required"
+title-subtitle: "&e{question}"
+title-success-main: "&a&lVerification Successful!"
+title-success-subtitle: "&eWelcome to the server!"
+
+# ==================== Error Messages ====================
+error-kick-reason: "Server configuration error"
+error-invalid-arguments: "&cInvalid arguments! Usage: {usage}"
