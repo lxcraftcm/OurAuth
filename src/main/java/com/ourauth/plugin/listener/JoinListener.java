@@ -1,6 +1,7 @@
 package com.ourauth.plugin.listener;
 
 import com.ourauth.plugin.OurAuthPlugin;
+import com.ourauth.plugin.manager.LanguageManager;
 import com.ourauth.plugin.manager.QuestionManager;
 import com.ourauth.plugin.session.PlayerSession;
 import com.ourauth.plugin.util.MessageUtil;
@@ -29,6 +30,9 @@ public class JoinListener extends BaseListener implements Listener {
     /** 问题管理器 */
     private final QuestionManager questionManager;
 
+    /** 语言管理器 */
+    private final LanguageManager languageManager;
+
     /**
      * 构造函数
      * @param plugin 插件实例
@@ -39,6 +43,7 @@ public class JoinListener extends BaseListener implements Listener {
         super(plugin);
         this.playerSession = playerSession;
         this.questionManager = questionManager;
+        this.languageManager = plugin.getLanguageManager();
     }
 
     /**
@@ -47,6 +52,10 @@ public class JoinListener extends BaseListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+
+        // 获取玩家客户端语言
+        String locale = player.getLocale();
+        String language = languageManager.getPluginLanguage(locale);
 
         // 检查是否配置了问题
         if (!questionManager.hasQuestions()) {
@@ -70,7 +79,7 @@ public class JoinListener extends BaseListener implements Listener {
         }
 
         // 创建玩家会话
-        playerSession.createSession(player, question);
+        playerSession.createSession(player, question, language);
 
         // 发送聊天框提示
         sendWelcomeMessages(player, question);

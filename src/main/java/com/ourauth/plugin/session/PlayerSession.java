@@ -24,9 +24,19 @@ public class PlayerSession {
      * 创建玩家会话
      * @param player 玩家
      * @param question 分配的问题
+     * @param language 玩家语言代码
+     */
+    public void createSession(Player player, QuestionManager.Question question, String language) {
+        sessions.put(player.getUniqueId(), new SessionData(question, false, language));
+    }
+
+    /**
+     * 创建玩家会话（使用默认语言）
+     * @param player 玩家
+     * @param question 分配的问题
      */
     public void createSession(Player player, QuestionManager.Question question) {
-        sessions.put(player.getUniqueId(), new SessionData(question, false));
+        createSession(player, question, "en");
     }
 
     /**
@@ -79,6 +89,16 @@ public class PlayerSession {
     }
 
     /**
+     * 获取玩家的语言代码
+     * @param player 玩家
+     * @return 语言代码
+     */
+    public String getPlayerLanguage(Player player) {
+        SessionData data = sessions.get(player.getUniqueId());
+        return data != null ? data.language : "en";
+    }
+
+    /**
      * 会话数据类
      * 存储玩家的问题和验证状态
      */
@@ -89,14 +109,19 @@ public class PlayerSession {
         /** 是否已验证 */
         boolean verified;
 
+        /** 玩家语言代码 */
+        final String language;
+
         /**
          * 构造函数
          * @param question 问题
          * @param verified 验证状态
+         * @param language 语言代码
          */
-        SessionData(QuestionManager.Question question, boolean verified) {
+        SessionData(QuestionManager.Question question, boolean verified, String language) {
             this.question = question;
             this.verified = verified;
+            this.language = language;
         }
     }
 }
