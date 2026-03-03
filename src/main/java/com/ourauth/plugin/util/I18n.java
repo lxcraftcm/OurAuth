@@ -172,4 +172,18 @@ public final class I18n {
         String message = get(lang, key, placeholders);
         sender.sendMessage(MessageUtil.color(message));
     }
+
+    /**
+     * 发送消息给命令发送者（使用指定语言），并替换单个占位符
+     * @param sender 命令发送者
+     * @param lang 语言代码
+     * @param key 消息键
+     * @param placeholderKey 占位符键
+     * @param placeholderValue 占位符值
+     */
+    public static void sendMessage(CommandSender sender, String lang, String key, String placeholderKey, String placeholderValue) {
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put(placeholderKey, placeholderValue);
+        sendMessage(sender, lang, key, placeholders);
+    }
 }

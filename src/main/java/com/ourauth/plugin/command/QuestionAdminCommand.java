@@ -2,15 +2,18 @@ package com.ourauth.plugin.command;
 
 import com.ourauth.plugin.OurAuthPlugin;
 import com.ourauth.plugin.manager.QuestionManager;
-import com.ourauth.plugin.util.MessageUtil;
+import com.ourauth.plugin.util.I18n;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -20,15 +23,20 @@ import java.util.stream.Collectors;
  */
 public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
 
-    /** 插件实例 */
+    /**
+     * 插件实例
+     */
     private final OurAuthPlugin plugin;
 
-    /** 问题管理器 */
+    /**
+     * 问题管理器
+     */
     private final QuestionManager questionManager;
 
     /**
      * 构造函数
-     * @param plugin 插件实例
+     *
+     * @param plugin          插件实例
      * @param questionManager 问题管理器
      */
     public QuestionAdminCommand(OurAuthPlugin plugin, QuestionManager questionManager) {
@@ -36,17 +44,35 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
         this.questionManager = questionManager;
     }
 
+    /**
+     * 获取发送者的语言代码
+     *
+     * @param sender 命令发送者
+     * @return 语言代码
+     */
+    private String getSenderLanguage(CommandSender sender) {
+        if (sender instanceof Player) {
+            Player player = (Player) sender;
+            String locale = player.getLocale();
+            return plugin.getLanguageManager().getPluginLanguage(locale);
+        }
+        // 控制台默认使用英文
+        return "en";
+    }
+
     @Override
     public boolean execute(CommandSender sender, Command command, String label, String[] args) {
+        String lang = getSenderLanguage(sender);
+
         // 检查权限(控制台自动拥有权限)
         if (!(sender instanceof ConsoleCommandSender) && !sender.hasPermission("ourauth.admin")) {
-            MessageUtil.sendMessage(sender, plugin.getConfig().getString("messages.no-permission"));
+            I18n.sendMessage(sender, lang, "no-permission");
             return false;
         }
 
         // 没有参数则显示帮助
         if (args.length == 0) {
-            sendHelp(sender);
+            sendHelp(sender, lang);
             return true;
         }
 
@@ -55,20 +81,20 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
         // 根据子命令执行相应操作
         switch (subCommand) {
             case "add":
-                return handleAdd(sender, args);
+                return handleAdd(sender, args, lang);
             case "remove":
             case "delete":
-                return handleRemove(sender, args);
+                return handleRemove(sender, args, lang);
             case "list":
-                return handleList(sender);
+                return handleList(sender, lang);
             case "clear":
-                return handleClear(sender);
+                return handleClear(sender, lang);
             case "reload":
-                return handleReload(sender);
+                return handleReload(sender, lang);
             case "mode":
-                return handleMode(sender, args);
+                return handleMode(sender, args, lang);
             default:
-                sendHelp(sender);
+                sendHelp(sender, lang);
                 return true;
         }
     }
@@ -76,9 +102,9 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
     /**
      * 处理添加问题命令
      */
-    private boolean handleAdd(CommandSender sender, String[] args) {
+    private boolean handleAdd(CommandSender sender, String[] args, String lang) {
         if (args.length < 4) {
-            MessageUtil.sendMessage(sender, "&cUsage: /question add <id> <question> <answer>");
+            I18n.sendMessage(sender, lang, "error-invalid-arguments", "usage", "/question add <id> <question> <answer>");
             return false;
         }
 
@@ -87,19 +113,19 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
         String answer = args[args.length - 1];
 
         if (questionManager.addQuestion(id, questionText, answer)) {
-            MessageUtil.sendMessage(sender, "&aQuestion added successfully! Saving...");
+            I18n.sendMessage(sender, lang, "question-added");
             plugin.getLogger().info("Question added: " + id + " by " + sender.getName());
 
             // 异步保存到配置文件
             questionManager.saveToConfigAsync().thenRun(() -> {
-                MessageUtil.sendMessage(sender, "&aQuestions saved to config!");
+                I18n.sendMessage(sender, lang, "questions-saved");
             }).exceptionally(e -> {
                 plugin.getLogger().severe("Failed to save questions: " + e.getMessage());
-                MessageUtil.sendMessage(sender, "&cFailed to save questions!");
+                I18n.sendMessage(sender, lang, "questions-save-failed");
                 return null;
             });
         } else {
-            MessageUtil.sendMessage(sender, "&cA question with that ID already exists!");
+            I18n.sendMessage(sender, lang, "question-exists");
         }
 
         return true;
@@ -108,28 +134,28 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
     /**
      * 处理删除问题命令
      */
-    private boolean handleRemove(CommandSender sender, String[] args) {
+    private boolean handleRemove(CommandSender sender, String[] args, String lang) {
         if (args.length != 2) {
-            MessageUtil.sendMessage(sender, "&cUsage: /question remove <id>");
+            I18n.sendMessage(sender, lang, "error-invalid-arguments", "usage", "/question remove <id>");
             return false;
         }
 
         String id = args[1];
 
         if (questionManager.removeQuestion(id)) {
-            MessageUtil.sendMessage(sender, "&aQuestion removed successfully! Saving...");
+            I18n.sendMessage(sender, lang, "question-removed");
             plugin.getLogger().info("Question removed: " + id + " by " + sender.getName());
 
             // 异步保存到配置文件
             questionManager.saveToConfigAsync().thenRun(() -> {
-                MessageUtil.sendMessage(sender, "&aQuestions saved to config!");
+                I18n.sendMessage(sender, lang, "questions-saved");
             }).exceptionally(e -> {
                 plugin.getLogger().severe("Failed to save questions: " + e.getMessage());
-                MessageUtil.sendMessage(sender, "&cFailed to save questions!");
+                I18n.sendMessage(sender, lang, "questions-save-failed");
                 return null;
             });
         } else {
-            MessageUtil.sendMessage(sender, "&cQuestion not found!");
+            I18n.sendMessage(sender, lang, "question-not-found");
         }
 
         return true;
@@ -138,19 +164,27 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
     /**
      * 处理列出问题命令
      */
-    private boolean handleList(CommandSender sender) {
+    private boolean handleList(CommandSender sender, String lang) {
         int count = questionManager.getQuestionCount();
 
         if (count == 0) {
-            MessageUtil.sendMessage(sender, "&eNo questions configured.");
+            I18n.sendMessage(sender, lang, "no-questions");
             return true;
         }
 
-        MessageUtil.sendMessage(sender, "&6&l===== Questions (" + count + ") =====");
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("count", String.valueOf(count));
+        I18n.sendMessage(sender, lang, "question-list-header", placeholders);
 
         for (QuestionManager.Question question : questionManager.getAllQuestions()) {
-            MessageUtil.sendMessage(sender, "&e" + question.getId() + ": &f" + question.getText());
-            MessageUtil.sendMessage(sender, "  &7Answer: &a" + question.getAnswer());
+            Map<String, String> qPlaceholders = new HashMap<>();
+            qPlaceholders.put("id", question.getId());
+            qPlaceholders.put("question", question.getText());
+            I18n.sendMessage(sender, lang, "question-list-format", qPlaceholders);
+
+            Map<String, String> aPlaceholders = new HashMap<>();
+            aPlaceholders.put("answer", question.getAnswer());
+            I18n.sendMessage(sender, lang, "question-list-answer", aPlaceholders);
         }
 
         return true;
@@ -159,19 +193,21 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
     /**
      * 处理清空问题命令
      */
-    private boolean handleClear(CommandSender sender) {
+    private boolean handleClear(CommandSender sender, String lang) {
         int count = questionManager.getQuestionCount();
         questionManager.clearQuestions();
 
-        MessageUtil.sendMessage(sender, "&aCleared " + count + " question(s)! Saving...");
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("count", String.valueOf(count));
+        I18n.sendMessage(sender, lang, "questions-cleared", placeholders);
         plugin.getLogger().info("Questions cleared by " + sender.getName());
 
         // 异步保存到配置文件
         questionManager.saveToConfigAsync().thenRun(() -> {
-            MessageUtil.sendMessage(sender, "&aQuestions saved to config!");
+            I18n.sendMessage(sender, lang, "questions-saved");
         }).exceptionally(e -> {
             plugin.getLogger().severe("Failed to save questions: " + e.getMessage());
-            MessageUtil.sendMessage(sender, "&cFailed to save questions!");
+            I18n.sendMessage(sender, lang, "questions-save-failed");
             return null;
         });
 
@@ -181,9 +217,9 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
     /**
      * 处理重新加载命令
      */
-    private boolean handleReload(CommandSender sender) {
+    private boolean handleReload(CommandSender sender, String lang) {
         questionManager.loadFromConfig();
-        MessageUtil.sendMessage(sender, "&aQuestions reloaded from config!");
+        I18n.sendMessage(sender, lang, "questions-reloaded");
         plugin.getLogger().info("Questions reloaded by " + sender.getName());
         return true;
     }
@@ -191,22 +227,26 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
     /**
      * 处理验证模式切换命令
      */
-    private boolean handleMode(CommandSender sender, String[] args) {
+    private boolean handleMode(CommandSender sender, String[] args, String lang) {
         if (args.length != 2) {
-            MessageUtil.sendMessage(sender, "&cUsage: /question mode <ALWAYS|ONCE>");
-            MessageUtil.sendMessage(sender, "&7ALWAYS - 每次登录都需要验证");
-            MessageUtil.sendMessage(sender, "&7ONCE - 只在首次加入时验证");
+            I18n.sendMessage(sender, lang, "mode-usage");
+            I18n.sendMessage(sender, lang, "mode-description-always");
+            I18n.sendMessage(sender, lang, "mode-description-once");
             return false;
         }
 
         String mode = args[1].toUpperCase();
 
         if (questionManager.setVerificationMode(mode)) {
-            String modeName = QuestionManager.MODE_ALWAYS.equals(mode) ? "每次登录" : "仅首次";
-            MessageUtil.sendMessage(sender, "&a验证模式已更改为: &e" + modeName);
+            String modeKey = QuestionManager.MODE_ALWAYS.equals(mode) ? "mode-always" : "mode-once";
+            String modeName = I18n.get(lang, modeKey);
+
+            Map<String, String> placeholders = new HashMap<>();
+            placeholders.put("mode", modeName);
+            I18n.sendMessage(sender, lang, "mode-changed", placeholders);
             plugin.getLogger().info("Verification mode changed to: " + mode + " by " + sender.getName());
         } else {
-            MessageUtil.sendMessage(sender, "&c无效的模式! 请使用 ALWAYS 或 ONCE");
+            I18n.sendMessage(sender, lang, "mode-invalid");
             return false;
         }
 
@@ -216,16 +256,16 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
     /**
      * 发送帮助信息
      */
-    private void sendHelp(CommandSender sender) {
-        MessageUtil.sendMessage(sender, "&6&l===== Question Admin Commands =====");
-        MessageUtil.sendMessage(sender, "&e/question add <id> <question> <answer> &7- Add a question");
-        MessageUtil.sendMessage(sender, "&e/question remove <id> &7- Remove a question");
-        MessageUtil.sendMessage(sender, "&e/question list &7- List all questions");
-        MessageUtil.sendMessage(sender, "&e/question clear &7- Clear all questions");
-        MessageUtil.sendMessage(sender, "&e/question mode <ALWAYS|ONCE> &7- Set verification mode");
-        MessageUtil.sendMessage(sender, "&e/question reload &7- Reload questions from config");
-        MessageUtil.sendMessage(sender, "");
-        MessageUtil.sendMessage(sender, "&7Note: Questions are automatically saved after changes.");
+    private void sendHelp(CommandSender sender, String lang) {
+        I18n.sendMessage(sender, lang, "help-question-header");
+        I18n.sendMessage(sender, lang, "help-question-add");
+        I18n.sendMessage(sender, lang, "help-question-remove");
+        I18n.sendMessage(sender, lang, "help-question-list");
+        I18n.sendMessage(sender, lang, "help-question-clear");
+        I18n.sendMessage(sender, lang, "help-question-mode");
+        I18n.sendMessage(sender, lang, "help-question-reload");
+        sender.sendMessage("");
+        I18n.sendMessage(sender, lang, "help-question-note");
     }
 
     @Override
@@ -239,8 +279,8 @@ public class QuestionAdminCommand extends BaseCommand implements TabCompleter {
             if (args[0].equalsIgnoreCase("remove") || args[0].equalsIgnoreCase("delete")) {
                 // 删除命令的问题ID补全
                 completions = questionManager.getAllQuestions().stream()
-                    .map(QuestionManager.Question::getId)
-                    .collect(Collectors.toList());
+                        .map(QuestionManager.Question::getId)
+                        .collect(Collectors.toList());
             } else if (args[0].equalsIgnoreCase("mode")) {
                 // 模式命令的参数补全
                 completions.addAll(Arrays.asList("ALWAYS", "ONCE"));
