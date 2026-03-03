@@ -78,7 +78,7 @@ public class OurAuthPlugin extends JavaPlugin {
         getCommand("answer").setExecutor(new AnswerCommand(this, questionManager, playerSession));
 
         // 注册刷新题目命令
-        getCommand("refresh").setExecutor(new RefreshQuestionCommand(this, playerSession));
+        getCommand("refresh").setExecutor(new RefreshQuestionCommand(this, playerSession, questionManager));
 
         // 注册问题管理命令(同时设置Tab补全)
         PluginCommand questionCommand = getCommand("question");
