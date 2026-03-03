@@ -106,20 +106,23 @@ public class JoinListener extends BaseListener implements Listener {
         Map<String, String> placeholders = new HashMap<>();
         placeholders.put("question", question.getText());
 
-        player.sendMessage("");
-        I18n.sendMessage(player, language, "join-verification-start");
-        I18n.sendMessage(player, language, "join-welcome");
-        I18n.sendMessage(player, language, "join-require-verification");
-        player.sendMessage("");
-        I18n.sendMessage(player, language, "question-display", placeholders);
-        player.sendMessage("");
-        I18n.sendMessage(player, language, "join-instruction");
-        player.sendMessage(MessageUtil.color("&e/answer <" + I18n.get(language, "answer") + ">"));
-        player.sendMessage("");
-        I18n.sendMessage(player, language, "join-command-example");
-        I18n.sendMessage(player, language, "join-refresh-tip");
-        I18n.sendMessage(player, language, "join-footer");
-        player.sendMessage("");
+        // 延迟发送消息，确保在其他插件消息之后
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            player.sendMessage("");
+            I18n.sendMessage(player, language, "join-verification-start");
+            I18n.sendMessage(player, language, "join-welcome");
+            I18n.sendMessage(player, language, "join-require-verification");
+            player.sendMessage("");
+            I18n.sendMessage(player, language, "question-display", placeholders);
+            player.sendMessage("");
+            I18n.sendMessage(player, language, "join-instruction");
+            player.sendMessage(MessageUtil.color("&e/answer <" + I18n.get(language, "answer") + ">"));
+            player.sendMessage("");
+            I18n.sendMessage(player, language, "join-command-example");
+            I18n.sendMessage(player, language, "join-refresh-tip");
+            I18n.sendMessage(player, language, "join-footer");
+            player.sendMessage("");
+        }, 20L); // 延迟 1 秒（20 tick）
     }
 
     /**
