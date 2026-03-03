@@ -3,6 +3,7 @@ package com.ourauth.plugin.command;
 import com.ourauth.plugin.OurAuthPlugin;
 import com.ourauth.plugin.manager.QuestionManager;
 import com.ourauth.plugin.session.PlayerSession;
+import com.ourauth.plugin.util.I18n;
 import com.ourauth.plugin.util.MessageUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -40,27 +41,28 @@ public class AnswerCommand extends BaseCommand {
     public boolean execute(CommandSender sender, Command command, String label, String[] args) {
         // 检查是否为玩家
         if (!isPlayer(sender)) {
-            MessageUtil.sendMessage(sender, plugin.getConfig().getString("messages.console-only"));
+            I18n.sendMessage(sender, "en", "console-only");
             return false;
         }
 
         Player player = asPlayer(sender);
+        String lang = playerSession.hasSession(player) ? playerSession.getPlayerLanguage(player) : "en";
 
         // 检查是否有活动的问题
         if (!playerSession.hasSession(player)) {
-            MessageUtil.sendMessage(player, "&cYou don't have an active question!");
+            I18n.sendMessage(player, lang, "no-active-question");
             return false;
         }
 
         // 检查是否已验证
         if (playerSession.isVerified(player)) {
-            MessageUtil.sendMessage(player, "&aYou have already verified!");
+            I18n.sendMessage(player, lang, "already-verified");
             return true;
         }
 
         // 检查参数
         if (args.length == 0) {
-            MessageUtil.sendMessage(player, "&cUsage: /answer <answer>");
+            I18n.sendMessage(player, lang, "error-invalid-arguments", "usage", "/answer <answer>");
             return false;
         }
 
@@ -84,17 +86,15 @@ public class AnswerCommand extends BaseCommand {
             player.resetTitle();
 
             // 显示成功标题
-            player.sendTitle(
-                ChatColor.translateAlternateColorCodes('&', "&a&lVerification Successful!"),
-                ChatColor.translateAlternateColorCodes('&', "&eWelcome to the server!"),
-                10, 70, 20
-            );
+            String mainTitle = MessageUtil.color(I18n.get(lang, "title-success-main"));
+            String subTitle = MessageUtil.color(I18n.get(lang, "title-success-subtitle"));
+            player.sendTitle(mainTitle, subTitle, 10, 70, 20);
 
-            MessageUtil.sendMessage(player, "&a&lCorrect answer! You can now play.");
+            I18n.sendMessage(player, lang, "answer-correct");
             plugin.getLogger().info(player.getName() + " has verified successfully.");
         } else {
             // 答案错误
-            MessageUtil.sendMessage(player, "&cWrong answer! Try again.");
+            I18n.sendMessage(player, lang, "answer-wrong");
         }
 
         return true;
