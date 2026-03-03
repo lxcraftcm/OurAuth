@@ -4,6 +4,7 @@ import com.ourauth.plugin.OurAuthPlugin;
 import com.ourauth.plugin.manager.LanguageManager;
 import com.ourauth.plugin.manager.QuestionManager;
 import com.ourauth.plugin.session.PlayerSession;
+import com.ourauth.plugin.util.I18n;
 import com.ourauth.plugin.util.MessageUtil;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -18,25 +19,35 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.*;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * 玩家加入监听器
  * 处理玩家加入事件和验证前的限制
  */
 public class JoinListener extends BaseListener implements Listener {
 
-    /** 玩家会话管理器 */
+    /**
+     * 玩家会话管理器
+     */
     private final PlayerSession playerSession;
 
-    /** 问题管理器 */
+    /**
+     * 问题管理器
+     */
     private final QuestionManager questionManager;
 
-    /** 语言管理器 */
+    /**
+     * 语言管理器
+     */
     private final LanguageManager languageManager;
 
     /**
      * 构造函数
-     * @param plugin 插件实例
-     * @param playerSession 玩家会话管理器
+     *
+     * @param plugin          插件实例
+     * @param playerSession   玩家会话管理器
      * @param questionManager 问题管理器
      */
     public JoinListener(OurAuthPlugin plugin, PlayerSession playerSession, QuestionManager questionManager) {
@@ -69,12 +80,11 @@ public class JoinListener extends BaseListener implements Listener {
             return;
         }
 
-
         // 获取随机问题
         QuestionManager.Question question = questionManager.getRandomQuestion();
         if (question == null) {
-            MessageUtil.sendMessage(player, "&cNo questions available. Please contact an admin.");
-            player.kickPlayer("Server configuration error");
+            I18n.sendMessage(player, language, "no-questions-available");
+            player.kickPlayer(I18n.get(language, "error-kick-reason"));
             return;
         }
 
@@ -82,31 +92,34 @@ public class JoinListener extends BaseListener implements Listener {
         playerSession.createSession(player, question, language);
 
         // 发送聊天框提示
-        sendWelcomeMessages(player, question);
+        sendWelcomeMessages(player, question, language);
 
         // 显示Title和ActionBar
-        showQuestionTitle(player, question);
-        showQuestionActionBar(player, question);
+        showQuestionTitle(player, question, language);
+        showQuestionActionBar(player, question, language);
     }
 
     /**
      * 发送欢迎消息和答题提示
      */
-    private void sendWelcomeMessages(Player player, QuestionManager.Question question) {
-        MessageUtil.sendMessage(player, "");
-        MessageUtil.sendMessage(player, "&6&l========== 验证提示 ==========");
-        MessageUtil.sendMessage(player, "&e欢迎来到服务器！");
-        MessageUtil.sendMessage(player, "&c你需要回答以下问题才能进入游戏：");
-        MessageUtil.sendMessage(player, "");
-        MessageUtil.sendMessage(player, "&f&l问题: &e" + question.getText());
-        MessageUtil.sendMessage(player, "");
-        MessageUtil.sendMessage(player, "&a请使用聊天框输入以下命令回答：");
-        MessageUtil.sendMessage(player, "&e/answer <你的答案>");
-        MessageUtil.sendMessage(player, "");
-        MessageUtil.sendMessage(player, "&7例如：如果答案是 \"4\"，请输入: &f/answer 4");
-        MessageUtil.sendMessage(player, "&7如果题目消失，使用: &f/refresh");
-        MessageUtil.sendMessage(player, "&6&l==============================");
-        MessageUtil.sendMessage(player, "");
+    private void sendWelcomeMessages(Player player, QuestionManager.Question question, String language) {
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("question", question.getText());
+
+        player.sendMessage("");
+        I18n.sendMessage(player, language, "join-verification-start");
+        I18n.sendMessage(player, language, "join-welcome");
+        I18n.sendMessage(player, language, "join-require-verification");
+        player.sendMessage("");
+        I18n.sendMessage(player, language, "question-display", placeholders);
+        player.sendMessage("");
+        I18n.sendMessage(player, language, "join-instruction");
+        player.sendMessage(MessageUtil.color("&e/answer <" + I18n.get(language, "answer") + ">"));
+        player.sendMessage("");
+        I18n.sendMessage(player, language, "join-command-example");
+        I18n.sendMessage(player, language, "join-refresh-tip");
+        I18n.sendMessage(player, language, "join-footer");
+        player.sendMessage("");
     }
 
     /**
@@ -119,7 +132,8 @@ public class JoinListener extends BaseListener implements Listener {
 
         if (playerSession.hasSession(player) && !playerSession.isVerified(player)) {
             event.setCancelled(true);
-            showQuestionActionBar(player, playerSession.getQuestion(player));
+            String lang = playerSession.getPlayerLanguage(player);
+            showQuestionActionBar(player, playerSession.getQuestion(player), lang);
         }
     }
 
@@ -133,8 +147,9 @@ public class JoinListener extends BaseListener implements Listener {
 
         if (playerSession.hasSession(player) && !playerSession.isVerified(player)) {
             event.setCancelled(true);
-            MessageUtil.sendMessage(player, "&cYou must answer the question before chatting!");
-            showQuestionActionBar(player, playerSession.getQuestion(player));
+            String lang = playerSession.getPlayerLanguage(player);
+            I18n.sendMessage(player, lang, "cannot-chat");
+            showQuestionActionBar(player, playerSession.getQuestion(player), lang);
         }
     }
 
@@ -159,8 +174,9 @@ public class JoinListener extends BaseListener implements Listener {
 
         if (playerSession.hasSession(player) && !playerSession.isVerified(player)) {
             event.setCancelled(true);
-            MessageUtil.sendMessage(player, "&cYou must answer the question before using commands!");
-            showQuestionActionBar(player, playerSession.getQuestion(player));
+            String lang = playerSession.getPlayerLanguage(player);
+            I18n.sendMessage(player, lang, "cannot-command");
+            showQuestionActionBar(player, playerSession.getQuestion(player), lang);
         }
     }
 
@@ -275,26 +291,35 @@ public class JoinListener extends BaseListener implements Listener {
 
     /**
      * 显示题目标题
-     * @param player 玩家
+     *
+     * @param player   玩家
      * @param question 问题
+     * @param language 语言代码
      */
-    private void showQuestionTitle(Player player, QuestionManager.Question question) {
-        player.sendTitle(
-            ChatColor.translateAlternateColorCodes('&', "&6&lVerification Required"),
-            ChatColor.translateAlternateColorCodes('&', "&e" + question.getText()),
-            10, 99999, 10
-        );
+    private void showQuestionTitle(Player player, QuestionManager.Question question, String language) {
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("question", question.getText());
+
+        String mainTitle = MessageUtil.color(I18n.get(language, "title-main"));
+        String subTitle = MessageUtil.color(I18n.get(language, "title-subtitle", placeholders));
+
+        player.sendTitle(mainTitle, subTitle, 10, 99999, 10);
     }
 
     /**
      * 显示题目 ActionBar
-     * @param player 玩家
+     *
+     * @param player   玩家
      * @param question 问题
+     * @param language 语言代码
      */
-    private void showQuestionActionBar(Player player, QuestionManager.Question question) {
+    private void showQuestionActionBar(Player player, QuestionManager.Question question, String language) {
         if (question == null) return;
 
-        String actionBar = ChatColor.translateAlternateColorCodes('&', "&eAnswer: &f" + question.getText() + " &7| &aUse /answer <answer>");
+        Map<String, String> placeholders = new HashMap<>();
+        placeholders.put("question", question.getText());
+
+        String actionBar = MessageUtil.color(I18n.get(language, "actionbar-format", placeholders));
         player.spigot().sendMessage(net.md_5.bungee.api.ChatMessageType.ACTION_BAR, new net.md_5.bungee.api.chat.TextComponent(actionBar));
     }
 }
