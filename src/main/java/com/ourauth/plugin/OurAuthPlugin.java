@@ -7,6 +7,7 @@ import com.ourauth.plugin.listener.JoinListener;
 import com.ourauth.plugin.manager.LanguageManager;
 import com.ourauth.plugin.manager.QuestionManager;
 import com.ourauth.plugin.session.PlayerSession;
+import com.ourauth.plugin.util.I18n;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -49,6 +50,9 @@ public class OurAuthPlugin extends JavaPlugin {
         // 初始化其他管理器
         this.questionManager = new QuestionManager(this);
         this.playerSession = new PlayerSession();
+
+        // 初始化I18n
+        I18n.init(this, playerSession);
 
         // 从配置文件加载问题(如果存在)
         questionManager.loadFromConfig();
