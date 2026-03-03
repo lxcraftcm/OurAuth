@@ -4,6 +4,7 @@ import com.ourauth.plugin.command.AnswerCommand;
 import com.ourauth.plugin.command.QuestionAdminCommand;
 import com.ourauth.plugin.command.RefreshQuestionCommand;
 import com.ourauth.plugin.listener.JoinListener;
+import com.ourauth.plugin.manager.LanguageManager;
 import com.ourauth.plugin.manager.QuestionManager;
 import com.ourauth.plugin.session.PlayerSession;
 import org.bukkit.command.PluginCommand;
@@ -30,6 +31,11 @@ public class OurAuthPlugin extends JavaPlugin {
      */
     private PlayerSession playerSession;
 
+    /**
+     * 语言管理器
+     */
+    private LanguageManager languageManager;
+
     @Override
     public void onEnable() {
         instance = this;
@@ -37,7 +43,10 @@ public class OurAuthPlugin extends JavaPlugin {
         // 加载配置文件
         saveDefaultConfig();
 
-        // 初始化管理器
+        // 初始化语言管理器
+        this.languageManager = new LanguageManager(this);
+
+        // 初始化其他管理器
         this.questionManager = new QuestionManager(this);
         this.playerSession = new PlayerSession();
 
@@ -111,5 +120,14 @@ public class OurAuthPlugin extends JavaPlugin {
      */
     public PlayerSession getPlayerSession() {
         return playerSession;
+    }
+
+    /**
+     * 获取语言管理器
+     *
+     * @return 语言管理器实例
+     */
+    public LanguageManager getLanguageManager() {
+        return languageManager;
     }
 }
